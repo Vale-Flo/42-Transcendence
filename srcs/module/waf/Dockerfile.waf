@@ -1,0 +1,40 @@
+FROM	owasp/modsecurity-crs:4.19.0-nginx-202510030310
+USER	root
+
+RUN		apt-get update \
+	&& apt-get install -y --no-install-recommends openssl \
+	&& rm -rf /var/lib/apt/lists/*
+
+COPY	nginx.conf /etc/nginx/nginx.conf
+
+COPY	conf.d/ /etc/nginx/conf.d/
+
+RUN		rm -rf /etc/nginx/modsecurity.d
+
+COPY	modsecurity.d/ /etc/modsecurity.d/
+COPY	entrypoint.sh /entrypoint.sh
+
+ARG		TLS_COMMON_NAME=127.0.0.1
+ARG		TLS_ALT_NAMES=DNS:127.0.0.1,IP:127.0.0.1
+ENV		TLS_COMMON_NAME=${TLS_COMMON_NAME} \
+		TLS_ALT_NAMES=${TLS_ALT_NAMES}
+
+RUN		set -eux \
+	&& mkdir -p /etc/nginx/ssl \
+	&& openssl req -x509 -nodes -days 90 -newkey rsa:4096 \
+		-keyout /etc/nginx/ssl/waf.key \
+		-out /etc/nginx/ssl/waf.crt \
+		-subj "/CN=${TLS_COMMON_NAME}" \
+		-addext "subjectAltName=${TLS_ALT_NAMES}" \
+	&& chmod 600 /etc/nginx/ssl/waf.key \
+	&& chown -R nginx:nginx /etc/nginx/ssl
+
+RUN		mkdir -p /var/log/modsecurity && chown -R nginx:nginx /var/log/modsecurity
+RUN		rm -rf /etc/nginx/templates/modsecurity.d \
+	&& rm -rf /etc/nginx/templates/conf.d \
+	&& rm -rf /etc/nginx/templates/includes \
+	&& rm -f /etc/nginx/templates/nginx.conf.template
+
+RUN		chmod 755 /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,17 @@
+FROM hashicorp/vault:1.21
+
+# Pre-create data folders so docker named volumes or bind mounts work cleanly.
+RUN mkdir -p /vault/data /vault/tokens /vault/config \
+	&& chmod 600 /vault/tokens \
+	&& chown -R vault:vault /vault
+
+COPY config.hcl /vault/config/config.hcl
+# Some tooling expects /vault/config.hcl; keep a copy there for compatibility.
+COPY config.hcl /vault/config.hcl
+
+EXPOSE 8200 8201
+
+# To inspect data stored inside vault: 
+# docker compose -p ft_transcendence -f ./srcs/docker-compose.yml exec vault vault login <token> ; then
+# docker compose -p ft_transcendence -f ./srcs/docker-compose.yml exec vault vault kv get secret/backend
+# To see it in raw JSON format: curl -H "X-Vault-Token: <token>" http://127.0.0.1:8200/v1/secret/data/backend

@@ -1,0 +1,23 @@
+{
+	"compilerOptions": {
+		"rootDir": "module/backend",
+		"outDir": "dist/backend",
+		"target": "ES2024",
+		"module": "commonjs",
+		"moduleDetection": "auto",
+		"moduleResolution": "node",
+		"lib": [
+			"DOM",
+			"ES2024"
+		],
+		"strict": true,
+		"skipLibCheck": true,
+		"verbatimModuleSyntax": false,
+		"allowJs": true,
+		"checkJs": false,
+		"noEmitOnError": true
+	},
+	"include": [
+		"module/backend/AI/*.js"
+	]
+}

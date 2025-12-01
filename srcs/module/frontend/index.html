@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en_US">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ping Pong Game</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" type="image/x-icon" href="./public/favicon-32x32.png">
+</head>
+
+<body class="app-shell">
+    <header>
+        <div id="navbar"></div>
+    </header>
+    <div id="content" class="app-content">
+        <main id="app" class="app-main">
+            <!-- Le contenu sera injecté ici dynamiquement -->
+        </main>
+    </div>
+    <footer class="app-footer">
+        <small data-i18n="footer.copy"></small>
+    </footer>
+
+    <script type="module" src="/services/WebSocketService.js"></script><!-- TS DONE -->
+
+    <!-- Game Engine -->
+    <script type="module" src="/game/GameRenderer.js"></script><!-- TS DONE -->
+    <script type="module" src="/game/LocalGame.js"></script><!-- TS DONE -->
+    <script type="module" src="/game/LocalGameManager.js"></script><!-- TS DONE -->
+    <script type="module" src="/game/OnlineGameHandlers.js"></script><!-- TS DONE -->
+    <script type="module" src="/game/GamePageUI.js"></script><!-- TS DONE -->
+
+    <!-- Router et Components -->
+    <script type="module" src="/components/HomePage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/TournamentPage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/GamePage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/AboutPage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/LoginPage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/RegisterPage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/ProfilePage.js"></script><!-- TS DONE -->
+    <script type="module" src="/components/ChatPage.js"></script>
+    <script type="module" src="/chat/UserList.js"></script>
+    <script type="module" src="/chat/ConversationList.js"></script>
+    <script type="module" src="/chat/ChatWindow.js"></script>
+    <script type="module" src="/services/ChatService.js"></script>
+    <script type="module" src="/app.js"></script><!-- TS DONE -->
+</body>
+
+</html>

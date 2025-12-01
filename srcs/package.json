@@ -1,0 +1,31 @@
+{
+	"name": "transcendence",
+	"private": "true",
+	"scripts": {
+		"build:frontend": "tsc --project tsconfig.frontend.json && node -e \"require('fs').mkdirSync('dist/frontend',{recursive:true})\" && tailwindcss -i module/frontend/style.css -o dist/frontend/style.css --minify && node -e \"const fs=require('fs');fs.rmSync('dist/frontend/public',{recursive:true,force:true});fs.cpSync('module/frontend/public','dist/frontend/public',{recursive:true});\"",
+		"build:backend": "tsc --project tsconfig.backend.json"
+	},
+	"type": "module",
+	"dependencies": {
+		"@fastify/cors": "^11.1.0",
+		"@fastify/helmet": "^13.0.2",
+		"@fastify/jwt": "^10.0.0",
+		"@fastify/swagger": "^9.5.2",
+		"@fastify/swagger-ui": "^5.2.3",
+		"@fastify/type-provider-typebox": "^6.0.0",
+		"@fastify/websocket": "^11.2.0",
+		"@sinclair/typebox": "^0.34.41",
+		"better-sqlite3": "^12.4.1",
+		"fastify": "^5.6.1",
+		"fastify-plugin": "^5.1.0"
+	},
+	"devDependencies": {
+		"@tailwindcss/cli": "^4.1.16",
+		"@types/node": "^24.10.1",
+		"@types/ws": "^8.18.1",
+		"playwright": "^1.56.1",
+		"tailwindcss": "^4.1.16",
+		"tsx": "^4.20.6",
+		"typescript": "^5.9.3"
+	}
+}

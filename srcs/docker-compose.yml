@@ -1,0 +1,124 @@
+name: transcendence
+
+services:
+  vault:
+    build:
+      context: ./module/vault
+      dockerfile: Dockerfile.vault
+    image: vault:42
+    container_name: vault
+    restart: always
+    env_file: .env
+    # Importnat: IPC_LOCK ensures no memory swapping could happen so sensitive
+    # data is not written to disk.
+    cap_add:
+      - IPC_LOCK
+    command:
+      - vault
+      - server
+      - -config=/vault/config/config.hcl
+    volumes:
+      - type: volume
+        source: vault-data
+        target: /vault/data
+      - type: volume
+        source: vault-tokens
+        target: /vault/tokens
+    networks: [transcendence-net]
+    healthcheck:
+      test: ["CMD-SHELL", "vault status >/dev/null 2>&1"]
+      interval: ${HC_INTERVAL}
+      retries: ${HC_RETRY}
+
+  vault-init:
+    build:
+      context: ./module/vault
+      dockerfile: Dockerfile.vault-init
+    image: vault-init:42
+    container_name: vault-init
+    depends_on:
+      vault:
+        condition: service_started
+    restart: no
+    entrypoint: ["/vault/init/init.sh"]
+    env_file: .env
+    volumes:
+      - type: bind
+        source: ./module/vault/init.sh
+        target: /vault/init/init.sh
+        read_only: true
+      - type: volume
+        source: vault-tokens
+        target: /vault/tokens
+    networks: [transcendence-net]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: module/frontend/Dockerfile.frontend
+    image: frontend:42
+    container_name: frontend
+    restart: always
+    depends_on:
+      - backend
+    env_file: .env
+    networks: [transcendence-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1"]
+      interval: ${HC_INTERVAL}
+      retries: ${HC_RETRY}
+
+  backend:
+    build:
+      context: ./module/backend
+      dockerfile: Dockerfile.backend
+    container_name: backend
+    env_file: .env
+    image: backend:42
+    restart: always
+    depends_on:
+      vault:
+        condition: service_healthy
+      vault-init:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ./module/backend
+        target: /usr/src/app
+      - type: volume
+        target: /usr/src/app/node_modules
+      - type: volume
+        source: vault-tokens
+        target: /vault/tokens
+        read_only: true
+    networks: [transcendence-net]
+
+  waf:
+    build:
+      context: ./module/waf
+      dockerfile: Dockerfile.waf
+      args:
+        TLS_COMMON_NAME: ${TLS_COMMON_NAME}
+        TLS_ALT_NAMES: ${TLS_ALT_NAMES}
+    container_name: waf
+    env_file: .env
+    image: waf:42
+    restart: always
+    ports:
+      - "8443:443"
+    depends_on:
+      frontend:
+        condition:  service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf https://127.0.0.1/healthz"]
+      interval: ${HC_INTERVAL}
+      retries: ${HC_RETRY}
+    networks: [transcendence-net]
+
+networks:
+  transcendence-net:
+    driver: bridge
+
+volumes:
+  vault-data:
+  vault-tokens:

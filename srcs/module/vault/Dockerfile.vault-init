@@ -1,0 +1,11 @@
+FROM hashicorp/vault:1.21
+
+# Install basic tooling needed by init.sh then prep directories.
+RUN apk add --no-cache curl jq \
+	&& mkdir -p /vault/init /vault/tokens \
+	&& chmod 600 /vault/tokens
+
+# Default to a shell; docker-compose overrides entrypoint to run init.sh.
+ENTRYPOINT ["/bin/sh"]
+
+CMD ["/vault/init/init.sh"]
